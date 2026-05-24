@@ -1,0 +1,66 @@
+{% extends 'shop/base.html' %}
+{% block title %}Оформлення замовлення — БудМаг{% endblock %}
+{% block extra_head %}
+<style>
+.checkout-layout { max-width: 1100px; margin: 0 auto; padding: 60px 40px; display: grid; grid-template-columns: 1fr 380px; gap: 40px; }
+.form-group { margin-bottom: 24px; }
+.form-label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--orange); font-weight: 700; margin-bottom: 10px; }
+.form-input { width: 100%; background: var(--dark3); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; color: white; font-family: 'Manrope', sans-serif; font-size: 15px; transition: border-color .2s; outline: none; }
+.form-input:focus { border-color: var(--orange); }
+.form-input::placeholder { color: var(--gray); }
+.order-box { background: var(--dark2); border-radius: 20px; border: 1px solid var(--border); padding: 32px; position: sticky; top: 90px; }
+@media(max-width:800px){ .checkout-layout { grid-template-columns: 1fr; } .order-box { position: static; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="breadcrumb"><a href="/">Головна</a> › <a href="/cart/">Кошик</a> › <span>Оформлення</span></div>
+    <h1 style="font-family:'Bebas Neue',sans-serif;font-size:64px;letter-spacing:3px;">📦 Оформлення</h1>
+  </div>
+</div>
+<div class="checkout-layout">
+  <div>
+    <div style="background:var(--dark2); border-radius:20px; border:1px solid var(--border); padding:36px;">
+      <h2 style="font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:2px; margin-bottom:32px;">ВАШІ ДАНІ</h2>
+      <form method="POST" action="/checkout/">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Ваше ім'я *</label>
+          <input type="text" name="name" class="form-input" placeholder="Іван Петренко" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Телефон *</label>
+          <input type="tel" name="phone" class="form-input" placeholder="+38 (050) 000-00-00" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Адреса доставки *</label>
+          <textarea name="address" class="form-input" rows="3" placeholder="м. Київ, вул. Хрещатик, 1" required style="resize:vertical;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Коментар до замовлення</label>
+          <textarea name="comment" class="form-input" rows="3" placeholder="Будь-які побажання..." style="resize:vertical;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; font-size:17px; padding:20px;">
+          ✅ Підтвердити замовлення
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="order-box">
+    <h3 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:2px; margin-bottom:24px;">ЗАМОВЛЕННЯ</h3>
+    {% for item in cart_items %}
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-weight:600; font-size:14px;">{{ item.product.emoji }} {{ item.product.name }}</div>
+        <div style="color:var(--gray); font-size:13px; margin-top:2px;">{{ item.quantity }} × {{ item.product.price }} ₴</div>
+      </div>
+      <div style="font-weight:800; color:var(--orange);">{{ item.get_total }} ₴</div>
+    </div>
+    {% endfor %}
+    <div style="display:flex; justify-content:space-between; font-size:24px; font-weight:800; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+      <span>Разом</span><span style="color:var(--orange);">{{ total }} ₴</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ category.name }} — БудМаг{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="breadcrumb">
+      <a href="/">Головна</a> › <span>{{ category.name }}</span>
+    </div>
+    <h1 style="font-family:'Bebas Neue',sans-serif; font-size:64px; letter-spacing:3px;">
+      {{ category.icon }} {{ category.name }}
+    </h1>
+    {% if category.description %}<p style="color:var(--gray); margin-top:12px; font-size:16px;">{{ category.description }}</p>{% endif %}
+  </div>
+</div>
+<div class="section">
+  <div class="grid-4">
+    {% for product in products %}
+    <div class="product-card">
+      <a href="/product/{{ product.slug }}/" style="text-decoration:none; color:inherit;">
+        <div class="product-img">
+          {{ product.emoji }}
+          {% if product.badge %}<div class="product-badge">{{ product.badge }}</div>{% endif %}
+        </div>
+        <div class="product-body">
+          <div class="product-name">{{ product.name }}</div>
+          <div class="product-desc">{{ product.description }}</div>
+          <div class="product-footer">
+            <div class="product-price">{{ product.price }} ₴ <span>/ {{ product.unit }}</span></div>
+            <button class="add-btn" onclick="event.preventDefault(); addToCart({{ product.id }})" title="В кошик">+</button>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <p style="color:var(--gray); grid-column:1/-1; text-align:center; padding:60px; font-size:18px;">В цій категорії поки немає товарів</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

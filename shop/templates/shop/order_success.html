@@ -1,0 +1,33 @@
+{% extends 'shop/base.html' %}
+{% block title %}Замовлення прийнято — БудМаг{% endblock %}
+{% block content %}
+<div style="min-height:70vh; display:flex; align-items:center; justify-content:center; padding:40px;">
+  <div style="text-align:center; max-width:600px;">
+    <div style="font-size:100px; margin-bottom:24px; animation: bounce 1s ease;">✅</div>
+    <h1 style="font-family:'Bebas Neue',sans-serif; font-size:64px; letter-spacing:3px; margin-bottom:16px;">
+      ЗАМОВЛЕННЯ <span style="color:var(--orange);">ПРИЙНЯТО!</span>
+    </h1>
+    <p style="color:var(--gray); font-size:18px; line-height:1.7; margin-bottom:12px;">
+      Дякуємо, <strong style="color:white;">{{ order.name }}</strong>! Ваше замовлення <strong style="color:var(--orange);">#{{ order.id }}</strong> успішно оформлено.
+    </p>
+    <p style="color:var(--gray); font-size:16px; margin-bottom:40px;">
+      Наш менеджер зателефонує вам найближчим часом для підтвердження.
+    </p>
+    <div style="background:var(--dark2); border-radius:16px; border:1px solid var(--border); padding:24px; margin-bottom:40px; text-align:left;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+        <span style="color:var(--gray);">📞 Телефон</span><span>{{ order.phone }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+        <span style="color:var(--gray);">📍 Адреса</span><span>{{ order.address }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span style="color:var(--gray);">💰 Сума</span><span style="color:var(--orange); font-weight:800; font-size:20px;">{{ order.total }} ₴</span>
+      </div>
+    </div>
+    <a href="/" class="btn btn-primary" style="font-size:17px; padding:18px 40px;">🧱 Продовжити покупки</a>
+  </div>
+</div>
+<style>
+@keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+</style>
+{% endblock %}
