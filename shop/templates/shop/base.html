@@ -211,6 +211,40 @@ footer {
 .breadcrumb a { color: var(--gray); text-decoration: none; }
 .breadcrumb a:hover { color: var(--orange); }
 .breadcrumb span { color: var(--orange); }
+body.light * {
+  color: #111111 !important;
+}
+body.light {
+  --dark: #F5F5F5;
+  --dark2: #FFFFFF;
+  --dark3: #EFEFEF;
+  --border: rgba(0,0,0,0.12);
+  background: #F5F5F5 !important;
+}
+body.light .hero,
+body.light .hero-bg,
+body.light .page-hero {
+  background: #EEEEEE !important;
+}
+body.light .navbar {
+  background: rgba(255,255,255,0.97) !important;
+}
+body.light .product-card,
+body.light .hero-mini-card {
+  background: #FFFFFF !important;
+}
+body.light footer {
+  background: #E8E8E8 !important;
+}
+body.light .btn-primary,
+body.light .cart-btn,
+body.light .add-btn {
+  color: #FFFFFF !important;
+}
+body.light .logo-text,
+body.light .logo-text span {
+  color: inherit;
+}
 </style>
 {% block extra_head %}{% endblock %}
 </head>
@@ -300,5 +334,31 @@ function showToast(msg) {
 }
 </script>
 {% block extra_js %}{% endblock %}
+<button id="theme-btn" onclick="toggleTheme()" style="
+  position:fixed; bottom:30px; right:30px; z-index:9999;
+  width:52px; height:52px; border-radius:50%; border:none;
+  background:var(--dark3); cursor:pointer; font-size:24px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.4); transition:all .3s;
+">🌙</button>
+
+<script>
+function toggleTheme() {
+  const btn = document.getElementById('theme-btn');
+  if (document.body.classList.contains('light')) {
+    document.body.classList.remove('light');
+    btn.textContent = '🌙';
+    localStorage.setItem('theme', 'dark');
+  } else {
+    document.body.classList.add('light');
+    btn.textContent = '☀️';
+    localStorage.setItem('theme', 'light');
+  }
+}
+if (localStorage.getItem('theme') === 'light') {
+  document.body.classList.add('light');
+  document.getElementById('theme-btn').textContent = '☀️';
+}
+</script>
+
 </body>
 </html>
