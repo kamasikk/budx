@@ -25,7 +25,13 @@
   </div>
 </div>
 <div class="product-detail">
-  <div class="product-visual">{{ product.emoji }}</div>
+  <div class="product-visual">
+  {% if product.image %}
+    <img src="{{ product.image.url }}" style="width:100%; height:100%; object-fit:contain; border-radius:20px;">
+  {% else %}
+    {{ product.emoji }}
+  {% endif %}
+</div>
   <div class="product-info">
     <div style="font-size:12px; text-transform:uppercase; letter-spacing:2px; color:var(--orange); font-weight:700; margin-bottom:12px;">{{ product.category.name }}</div>
     <h1>{{ product.name }}</h1>
@@ -74,8 +80,132 @@
 {% endif %}
 {% endblock %}
 {% block extra_js %}
+<div class="section" style="border-top:1px solid var(--border);">
+  <div class="section-label">Покупці</div>
+  <div class="section-title">ВІДГУКИ <span>КЛІЄНТІВ</span></div>
+
+  <!-- Форма -->
+  <div style="background:var(--dark2); border-radius:20px; border:1px solid var(--border); padding:36px; margin-bottom:40px;">
+    <h3 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:2px; margin-bottom:24px;">ЗАЛИШИТИ ВІДГУК</h3>
+    <form method="POST">
+      {% csrf_token %}
+      <div style="margin-bottom:20px;">
+        <label style="display:block; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--orange); font-weight:700; margin-bottom:10px;">Ваше ім'я</label>
+        <input type="text" name="name" required placeholder="Іван Петренко"
+          style="width:100%; background:var(--dark3); border:1px solid var(--border); border-radius:12px; padding:14px 18px; color:var(--white); font-family:'Manrope',sans-serif; font-size:15px; outline:none;">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="display:block; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--orange); font-weight:700; margin-bottom:10px;">Оцінка</label>
+        <div class="star-select" id="star-select">
+          <span data-val="1">★</span>
+          <span data-val="2">★</span>
+          <span data-val="3">★</span>
+          <span data-val="4">★</span>
+          <span data-val="5">★</span>
+        </div>
+        <input type="hidden" name="rating" id="rating-val" value="0">
+      </div>
+      <div style="margin-bottom:24px;">
+        <label style="display:block; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--orange); font-weight:700; margin-bottom:10px;">Відгук</label>
+        <textarea name="text" required rows="4" placeholder="Ваш відгук про товар..."
+          style="width:100%; background:var(--dark3); border:1px solid var(--border); border-radius:12px; padding:14px 18px; color:var(--white); font-family:'Manrope',sans-serif; font-size:15px; outline:none; resize:vertical;"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">⭐ Надіслати відгук</button>
+    </form>
+  </div>
+
+  <!-- Список відгуків -->
+  {% for review in reviews %}
+  <div style="background:var(--dark2); border-radius:16px; border:1px solid var(--border); padding:28px; margin-bottom:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="font-weight:700; font-size:16px;">{{ review.name }}</div>
+      <div style="color:#888; font-size:13px;">{{ review.created|date:"d.m.Y" }}</div>
+    </div>
+    <div style="color:var(--orange); font-size:22px; margin-bottom:12px;">
+      {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+    </div>
+    <div style="color:rgba(255,255,255,0.75); line-height:1.7;">{{ review.text }}</div>
+  </div>
+  {% empty %}
+  <p style="color:var(--gray); text-align:center; padding:40px;">Поки немає відгуків. Будьте першим! 👆</p>
+  {% endfor %}
+</div>
 <script>
 let qty = 1;
 function changeQty(d){ qty = Math.max(1, qty + d); document.getElementById('qty').textContent = qty; }
+</script>
+<div class="section" style="border-top:1px solid var(--border);">
+  <div class="section-label">Покупці</div>
+  <div class="section-title">ВІДГУКИ <span>КЛІЄНТІВ</span></div>
+
+  <!-- Форма -->
+  <div style="background:var(--dark2); border-radius:20px; border:1px solid var(--border); padding:36px; margin-bottom:40px;">
+    <h3 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:2px; margin-bottom:24px;">ЗАЛИШИТИ ВІДГУК</h3>
+    <form method="POST">
+      {% csrf_token %}
+      <div style="margin-bottom:20px;">
+        <label style="display:block; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--orange); font-weight:700; margin-bottom:10px;">Ваше ім'я</label>
+        <input type="text" name="name" required placeholder="Іван Петренко"
+          style="width:100%; background:var(--dark3); border:1px solid var(--border); border-radius:12px; padding:14px 18px; color:var(--white); font-family:'Manrope',sans-serif; font-size:15px; outline:none;">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="display:block; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--orange); font-weight:700; margin-bottom:10px;">Оцінка</label>
+        <div class="star-select" id="star-select">
+          <span data-val="1">★</span>
+          <span data-val="2">★</span>
+          <span data-val="3">★</span>
+          <span data-val="4">★</span>
+          <span data-val="5">★</span>
+        </div>
+        <input type="hidden" name="rating" id="rating-val" value="5">
+      </div>
+      <div style="margin-bottom:24px;">
+        <label style="display:block; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--orange); font-weight:700; margin-bottom:10px;">Відгук</label>
+        <textarea name="text" required rows="4" placeholder="Ваш відгук про товар..."
+          style="width:100%; background:var(--dark3); border:1px solid var(--border); border-radius:12px; padding:14px 18px; color:var(--white); font-family:'Manrope',sans-serif; font-size:15px; outline:none; resize:vertical;"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">⭐ Надіслати відгук</button>
+    </form>
+  </div>
+
+  <!-- Список відгуків -->
+  {% for review in reviews %}
+  <div style="background:var(--dark2); border-radius:16px; border:1px solid var(--border); padding:28px; margin-bottom:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="font-weight:700; font-size:16px;">{{ review.name }}</div>
+      <div style="color:#888; font-size:13px;">{{ review.created|date:"d.m.Y" }}</div>
+    </div>
+    <div style="color:var(--orange); font-size:22px; margin-bottom:12px;">
+      {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+    </div>
+    <div style="color:rgba(255,255,255,0.75); line-height:1.7;">{{ review.text }}</div>
+  </div>
+  {% empty %}
+  <p style="color:var(--gray); text-align:center; padding:40px;">Поки немає відгуків. Будьте першим! 👆</p>
+  {% endfor %}
+</div>
+<style>
+.star-select { display:flex; gap:8px; margin-bottom:12px; cursor:pointer; }
+.star-select span { font-size:36px; color:#444; transition:color .2s; }
+.star-select span.active { color:var(--orange); }
+</style>
+<script>
+const stars = document.querySelectorAll('.star-select span');
+let selected = 0;
+document.getElementById('rating-val').value = 0;
+stars.forEach((s, i) => {
+  s.classList.toggle('active', false);
+  s.addEventListener('click', () => {
+    selected = i + 1;
+    document.getElementById('rating-val').value = selected;
+    stars.forEach((st, j) => st.classList.toggle('active', j < selected));
+  });
+  s.addEventListener('mouseover', () => {
+    stars.forEach((st, j) => st.classList.toggle('active', j <= i));
+  });
+  s.addEventListener('mouseout', () => {
+    stars.forEach((st, j) => st.classList.toggle('active', j < selected));
+  });
+});
 </script>
 {% endblock %}

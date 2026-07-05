@@ -18,7 +18,10 @@ def cart_count(request):
 def index(request):
     categories = Category.objects.all()
     featured = Product.objects.filter(featured=True, available=True)[:8]
+    query = request.GET.get('q', '')
     all_products = Product.objects.filter(available=True)
+    if query:
+        all_products = all_products.filter(name__icontains=query)
     cart_items = get_cart(request)
     total = sum(item.get_total() for item in cart_items)
     context = {
@@ -29,7 +32,26 @@ def index(request):
         'cart_total': total,
     }
     return render(request, 'shop/index.html', context)
-
+def search(request):
+    query = request.GET.get('q', '')
+    products = Product.objects.filter(available=True)
+    if query:
+        products = products.filter(name__icontains=query)
+    categories = Category.objects.all()
+    cart_items = get_cart(request)
+    total = sum(item.get_total() for item in cart_items)
+    context = {
+        'products': products,
+        'query': query,
+        'categories': categories,
+        'cart_count': cart_items.count(),
+        'cart_total': total,
+    }
+    if request.GET.get('ajax'):
+        from django.http import JsonResponse
+        data = [{'name': p.name, 'slug': p.slug, 'price': str(p.price), 'emoji': p.emoji} for p in products[:6]]
+        return JsonResponse({'products': data})
+    return render(request, 'shop/search.html', context)
 
 def category(request, slug):
     cat = get_object_or_404(Category, slug=slug)
@@ -52,14 +74,26 @@ def product_detail(request, slug):
     related = Product.objects.filter(category=product.category, available=True).exclude(id=product.id)[:4]
     cart_items = get_cart(request)
     total = sum(item.get_total() for item in cart_items)
+    reviews = product.reviews.all()
+
+    if request.method == 'POST':
+        from .models import Review
+        Review.objects.create(
+            product=product,
+            name=request.POST.get('name'),
+            rating=int(request.POST.get('rating', 5)),
+            text=request.POST.get('text'),
+        )
+        return redirect('product_detail', slug=slug)
+
     context = {
         'product': product,
         'related': related,
+        'reviews': reviews,
         'cart_count': cart_items.count(),
         'cart_total': total,
     }
     return render(request, 'shop/product.html', context)
-
 
 def add_to_cart(request, product_id):
     if not request.session.session_key:
@@ -121,6 +155,16 @@ def checkout(request):
                 product=item.product,
                 quantity=item.quantity,
                 price=item.product.price,
+            )
+            from django.core.mail import send_mail
+            from django.conf import settings as django_settings
+            items_text = '\n'.join([f'{i.product.name} x{i.quantity} = {i.get_total()} грн' for i in cart_items])
+            send_mail(
+                f'Нове замовлення #{order.id}',
+                f'Замовлення від {order.name}\nТелефон: {order.phone}\nАдреса: {order.address}\n\nТовари:\n{items_text}\n\nСума: {order.total} грн',
+                django_settings.EMAIL_HOST_USER,
+                [django_settings.NOTIFY_EMAIL],
+                fail_silently=True,
             )
         cart_items.delete()
         return redirect('order_success', order_id=order.id)

@@ -1,0 +1,46 @@
+{% extends 'shop/base.html' %}
+{% block title %}Пошук: {{ query }} — БудМаг{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="breadcrumb"><a href="/">Головна</a> › <span>Пошук</span></div>
+    <h1 style="font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:3px;">
+      🔍 РЕЗУЛЬТАТИ: <span style="color:var(--orange);">{{ query }}</span>
+    </h1>
+    <p style="color:var(--gray); margin-top:12px;">Знайдено {{ products.count }} товар(ів)</p>
+  </div>
+</div>
+<div class="section">
+  <div class="grid-4">
+    {% for product in products %}
+    <div class="product-card">
+      <a href="/product/{{ product.slug }}/" style="text-decoration:none; color:inherit;">
+        <div class="product-img">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" style="width:100%; height:100%; object-fit:cover;">
+          {% else %}
+            {{ product.emoji }}
+          {% endif %}
+        </div>
+        <div class="product-body">
+          <div class="product-category">{{ product.category.name }}</div>
+          <div class="product-name">{{ product.name }}</div>
+          <div class="product-desc">{{ product.description }}</div>
+          <div class="product-footer">
+            <div class="product-price">{{ product.price }} ₴ <span>/ {{ product.unit }}</span></div>
+            <button class="add-btn" onclick="event.preventDefault(); addToCart({{ product.id }})">+</button>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <div style="grid-column:1/-1; text-align:center; padding:80px;">
+      <div style="font-size:64px; margin-bottom:20px;">🔍</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif; font-size:40px; margin-bottom:12px;">НІЧОГО НЕ ЗНАЙДЕНО</h2>
+      <p style="color:var(--gray);">Спробуйте інший запит</p>
+      <a href="/" class="btn btn-primary" style="margin-top:24px;">На головну</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

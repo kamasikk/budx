@@ -26,6 +26,7 @@ class Product(models.Model):
     featured = models.BooleanField(default=False, verbose_name='Рекомендований')
     badge = models.CharField(max_length=50, blank=True, verbose_name='Бейдж (наприклад: Хіт, Акція)')
     emoji = models.CharField(max_length=10, default='🧱', verbose_name='Емодзі товару')
+    image = models.ImageField(upload_to='products/', blank=True, null=True, verbose_name='Фото товару')
 
     class Meta:
         verbose_name = 'Товар'
@@ -74,3 +75,15 @@ class OrderItem(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
+
+class Review(models.Model):
+    product = models.ForeignKey(Product, related_name='reviews', on_delete=models.CASCADE)
+    name = models.CharField(max_length=100, verbose_name="Ім'я")
+    rating = models.IntegerField(default=5)
+    text = models.TextField(verbose_name='Відгук')
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Відгук'
+        verbose_name_plural = 'Відгуки'
+        ordering = ['-created']

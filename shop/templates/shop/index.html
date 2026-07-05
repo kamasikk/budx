@@ -237,12 +237,21 @@
 <div class="section">
   <div class="section-label">Весь асортимент</div>
   <div class="section-title">ВСІ <span>ТОВАРИ</span></div>
+  {% if request.GET.q %}
+<p style="color:var(--gray); margin-bottom:24px;">
+  Результати пошуку: "{{ request.GET.q }}" — знайдено {{ all_products.count }} товар(ів)
+</p>
+{% endif %}
   <div class="grid-4">
     {% for product in all_products %}
     <div class="product-card">
       <a href="/product/{{ product.slug }}/" style="text-decoration:none; color:inherit;">
         <div class="product-img">
-          {{ product.emoji }}
+          {% if product.image %}
+            <img src="{{ product.image.url }}" style="width:100%; height:100%; object-fit:cover;">
+          {% else %}
+            {{ product.emoji }}
+          {% endif %}
           {% if product.badge %}<div class="product-badge">{{ product.badge }}</div>{% endif %}
         </div>
         <div class="product-body">

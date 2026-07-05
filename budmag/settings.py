@@ -57,3 +57,11 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LANGUAGE_CODE = 'uk'
 TIME_ZONE = 'Europe/Kyiv'
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'anjeymas2010@gmail.com'
+EMAIL_HOST_PASSWORD = 'xkdy gmoo mttr dzny'
+NOTIFY_EMAIL = 'anjeymas2010@gmail.com'
